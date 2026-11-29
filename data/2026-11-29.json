@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-11-29T13:41:25+00:00",
+ "generated_at": "2026-11-29T14:01:31+00:00",
  "run_date": "2026-11-29",
  "summary": {
-  "ok": 8,
-  "check": 4,
-  "failed": 1
+  "ok": 12,
+  "check": 1,
+  "failed": 0
  },
  "rows": [
   {
@@ -15,10 +15,8 @@
    "source": "Yahoo Finance chart data (SWLD.L)",
    "url": "https://query2.finance.yahoo.com/v8/finance/chart/SWLD.L?range=13mo&interval=1d&includeAdjustedClose=true",
    "method": "Latest daily close, converted to GBP",
-   "status": "check",
-   "flags": [
-    "second source (Stooq) unavailable, so the close is single-sourced"
-   ],
+   "status": "ok",
+   "flags": [],
    "error": null,
    "detail": {
     "yahoo_currency": "GBP",
@@ -30,9 +28,18 @@
      "2026-11-25": 37.495,
      "2026-11-26": 38.52
     },
-    "stooq": {
-     "url": "https://stooq.com/q/d/l/?s=swld.uk&i=d",
-     "error": "no Close column (Stooq may require an API key or returned an error page)"
+    "hl": {
+     "url": "https://www.hl.co.uk/shares/shares-search-results/s/spdr-msci-world-ucits-etf-bgr32c9",
+     "epic": "SWLD",
+     "currency": "GBP",
+     "previous_close": 38.52,
+     "last": 38.845,
+     "sell": 38.785,
+     "buy": 38.805,
+     "market_status": "close",
+     "page_time": "2026-11-29T14:00:58.000+00:00",
+     "latest_diff": 0.0,
+     "previous_diff": 0.0
     },
     "drawdown": -0.0499
    }
@@ -61,10 +68,8 @@
    "source": "Yahoo Finance chart data (LGGG.L)",
    "url": "https://query2.finance.yahoo.com/v8/finance/chart/LGGG.L?range=13mo&interval=1d&includeAdjustedClose=true",
    "method": "Latest daily close, converted to GBP",
-   "status": "check",
-   "flags": [
-    "second source (Stooq) unavailable, so the close is single-sourced"
-   ],
+   "status": "ok",
+   "flags": [],
    "error": null,
    "detail": {
     "yahoo_currency": "GBp",
@@ -76,9 +81,18 @@
      "2026-11-25": 19.406,
      "2026-11-26": 19.962
     },
-    "stooq": {
-     "url": "https://stooq.com/q/d/l/?s=lggg.uk&i=d",
-     "error": "no Close column (Stooq may require an API key or returned an error page)"
+    "hl": {
+     "url": "https://www.hl.co.uk/shares/shares-search-results/l/l-and-g-global-equity-ucits-etf-usdgbp-acc-bf5cy25",
+     "epic": "LGGG",
+     "currency": "GBX",
+     "previous_close": 19.962,
+     "last": 20.12,
+     "sell": 20.1,
+     "buy": 20.11,
+     "market_status": "close",
+     "page_time": "2026-11-29T14:00:59.000+00:00",
+     "latest_diff": 0.0,
+     "previous_diff": 0.0
     },
     "drawdown": -0.0525
    }
@@ -107,10 +121,8 @@
    "source": "Yahoo Finance chart data (VWRL.L)",
    "url": "https://query2.finance.yahoo.com/v8/finance/chart/VWRL.L?range=13mo&interval=1d&includeAdjustedClose=true",
    "method": "Latest daily close, converted to GBP",
-   "status": "check",
-   "flags": [
-    "second source (Stooq) unavailable, so the close is single-sourced"
-   ],
+   "status": "ok",
+   "flags": [],
    "error": null,
    "detail": {
     "yahoo_currency": "GBP",
@@ -122,9 +134,18 @@
      "2026-11-25": 128.54,
      "2026-11-26": 132.14
     },
-    "stooq": {
-     "url": "https://stooq.com/q/d/l/?s=vwrl.uk&i=d",
-     "error": "no Close column (Stooq may require an API key or returned an error page)"
+    "hl": {
+     "url": "https://www.hl.co.uk/shares/shares-search-results/v/vanguard-ftse-all-world-ucits-etf-usd-dist-b7nllh2",
+     "epic": "VWRL",
+     "currency": "GBP",
+     "previous_close": 132.14,
+     "last": 133.54,
+     "sell": 133.34,
+     "buy": 133.38,
+     "market_status": "close",
+     "page_time": "2026-11-29T14:01:00.000+00:00",
+     "latest_diff": 0.0,
+     "previous_diff": 0.0
     },
     "drawdown": -0.0609
    }
@@ -193,16 +214,20 @@
   },
   {
    "id": "cape_spx",
-   "value": null,
-   "asof": null,
+   "value": 39.4,
+   "asof": "2026-11-01",
    "unit": "x",
-   "source": "multpl.com (Shiller CAPE, by month)",
-   "url": "https://www.multpl.com/shiller-pe/table/by-month",
-   "method": "Latest monthly row of the Shiller P/E table",
-   "status": "failed",
+   "source": "Robert Shiller, ie_data.xls (shillerdata.com)",
+   "url": "https://img1.wsimg.com/blobby/go/e5e77e0b-59d1-44d9-ab25-4763ac982e53/downloads/249997aa-1eef-4237-93ec-2d319f7881ab/ie_data.xls?ver=1794837439406",
+   "method": "CAPE column, latest monthly row; dated the 1st of that month",
+   "status": "ok",
    "flags": [],
-   "error": "multpl: HTTPSConnectionPool(host='www.multpl.com', port=443): Max retries exceeded with url: /shiller-pe/table/by-month (Caused by NewConnectionError(\"HTTPSConnection(host='www.multpl.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
-   "detail": {}
+   "error": null,
+   "detail": {
+    "cape_unrounded": 39.3745,
+    "previous_month": 40.117400708285615,
+    "note": "Shiller's latest month uses a part-month price and estimated CPI, and is revised later"
+   }
   },
   {
    "id": "ilg_real",
