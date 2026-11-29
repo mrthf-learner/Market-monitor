@@ -1,4 +1,4 @@
-# Buy-the-dip data
+# Market monitor data
 
 A weekly fetch of the figures behind Tim's market-monitor dashboard. GitHub Actions runs
 `fetch.py` every Saturday at 04:23 UTC and commits the result to `data/latest.json`
@@ -16,7 +16,7 @@ This script never writes to the dashboard itself.
 | `hy_oas` | FRED BAMLH0A0HYM2 | – |
 | `cape_spx` | Robert Shiller's `ie_data.xls` (linked from shillerdata.com), CAPE column, latest month | – |
 | `ilg_real` | iShares £ Index-Linked Gilts ETF page, "Real Yield" | – |
-| `pe_msci` | iShares Core MSCI World ETF page, "P/E Ratio" | – |
+| `pe_msci` | MSCI World Index (USD) monthly factsheet, Fundamentals "P/E" (month-end) | – |
 | `aaii_bear` | AAII `sentiment.xls` | – |
 | `breadth` | Calculated: S&P 500 members (Wikipedia) above their 200-day average, from Yahoo closes | – |
 
@@ -30,7 +30,8 @@ price drops slightly on each ex-dividend date; its drawdown is a price drawdown.
 ## Checks on every row
 
 - **Freshness**: the figure's own date must be recent (5 days for prices, VIX and
-  breadth; about a week for weekly and fund-page figures; 40 days for monthly CAPE).
+  breadth; about a week for weekly and fund-page figures; 40 days for monthly CAPE;
+  45 days for MSCI's month-end P/E, which appears a few days into the next month).
 - **Plausible range**: catches the parser reading the wrong number.
 - **Week-on-week move**: large moves are flagged for a second look, not rejected.
 - **Second source**: ETF closes against Hargreaves Lansdown, VIX against FRED. HL's

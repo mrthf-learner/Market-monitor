@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weekly fetch for Tim's buy-the-dip dashboard.
+"""Weekly fetch for Tim's market-monitor dashboard.
 
 Pulls each machine-readable indicator from a named source, records exactly where
 and when each figure came from, runs sanity checks, and writes a candidate file.
@@ -42,7 +42,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 # FRED drops connections that send a browser User-Agent from a script (checked
 # Nov 2026: reset with UA above, 200 with a plain client name). Say who we are.
-FRED_HEADERS = {"User-Agent": "buy-the-dip-data/1.0 (weekly fetch; python-requests)"}
+FRED_HEADERS = {"User-Agent": "market-monitor/1.0 (weekly fetch; python-requests)"}
 TIMEOUT = 30
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -60,7 +60,8 @@ ETFS = {
 
 # Maximum age in days of the figure's own date, relative to the run date.
 MAX_AGE = {"etf": 5, "vix": 5, "hy_oas": 6, "breadth": 5, "aaii_bear": 9,
-           "cape_spx": 40, "ilg_real": 9, "pe_msci": 9}
+           "cape_spx": 40, "ilg_real": 9,
+           "pe_msci": 45}  # MSCI factsheet: month-end figure, published a few days into the next month
 
 # Plausible bounds. Outside these, the parser has probably read the wrong cell.
 BOUNDS = {"vix": (5, 120), "hy_oas": (1, 25), "breadth": (0, 100),
@@ -251,6 +252,34 @@ def parse_ishares_characteristic(html: str, datapoint: str, label: str) -> tuple
     return float(v.group(1)), asof
 
 
+def parse_msci_fundamentals(text: str) -> tuple[dt.date, float, dict]:
+    """MSCI World P/E from page 1 of MSCI's index factsheet, as layout-mode text.
+
+    Laid out, the performance table and the FUNDAMENTALS table share lines:
+      INDEX PERFORMANCE ... (OCT 30, 2026)            FUNDAMENTALS  (OCT 30, 2026)
+      ... 1 Mo ... Since                               Div Yld (%)  P/E  P/E Fwd  P/BV
+      MSCI World   -0.75 ... 8.98 (8 returns)          1.54  22.29  17.38  4.06
+    so the line labelled exactly 'MSCI World' carries 8 returns then 4 fundamentals.
+    """
+    if "MSCI World Index (USD)" not in text:
+        raise ValueError("not the MSCI World Index (USD) factsheet")
+    m = re.search(r"FUNDAMENTALS\s*\(([A-Z]{3})\s+(\d{1,2}),\s+(\d{4})\)", text)
+    if not m:
+        raise ValueError("FUNDAMENTALS heading not found")
+    asof = dt.datetime.strptime(f"{m.group(1).title()} {m.group(2)} {m.group(3)}", "%b %d %Y").date()
+    after = text[m.end():]
+    if not re.search(r"Div Yld \(%\)\s+P/E\s+P/E Fwd\s+P/BV", after.split("MSCI World", 1)[0]):
+        raise ValueError("fundamentals columns are not Div Yld, P/E, P/E Fwd, P/BV")
+    line = re.search(r"^\s*MSCI World(\s+-?\d+(?:\.\d+)?)+\s*$", after, re.M)
+    if not line:
+        raise ValueError("no 'MSCI World' row after FUNDAMENTALS")
+    nums = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", line.group(0))]
+    if len(nums) != 12:
+        raise ValueError(f"'MSCI World' row has {len(nums)} numbers, expected 8 returns + 4 fundamentals")
+    dy, pe, pe_fwd, pbv = nums[8:]
+    return asof, pe, {"div_yield": dy, "pe_forward": pe_fwd, "price_to_book": pbv}
+
+
 def parse_aaii_xls(content: bytes) -> tuple[dt.date, float, float | None]:
     """Latest (date, bearish %, previous week's bearish %) from AAII sentiment.xls."""
     raw = pd.read_excel(io.BytesIO(content), header=None)
@@ -430,15 +459,23 @@ def fetch_ilg_real() -> dict:
         "Portfolio characteristics: Real Yield", "%")
 
 
+MSCI_WORLD_FACTSHEET = "https://www.msci.com/documents/10199/178e6643-6ae6-47b9-82be-e1fc565ededb"
+
+
 def fetch_pe_msci() -> dict:
-    # MSCI World trailing P/E, as published for the iShares Core MSCI World ETF (SWDA),
-    # which holds the whole index. worldperatio.com no longer lists MSCI World.
-    return fetch_ishares(
-        "pe_msci",
-        "https://www.ishares.com/uk/individual/en/products/251882/ishares-msci-world-ucits-etf-acc-fund",
-        "fundamentalsAndRisk-priceEarnings", "P/E Ratio",
-        "iShares Core MSCI World UCITS ETF (fund P/E ratio)",
-        "Portfolio characteristics: P/E Ratio (trailing)", "x")
+    # MSCI World trailing P/E from MSCI's own monthly index factsheet (USD).
+    url = MSCI_WORLD_FACTSHEET
+    r = row("pe_msci", source="MSCI World Index (USD) factsheet", url=url, unit="x",
+            method="Fundamentals table, P/E (trailing), MSCI World row; month-end figure")
+    try:
+        from pypdf import PdfReader
+        pdf = PdfReader(io.BytesIO(get(url).content))
+        d, pe, det = parse_msci_fundamentals(pdf.pages[0].extract_text(extraction_mode="layout"))
+        r.update(value=round(pe, 2), asof=str(d))
+        r["detail"] = det
+    except Exception as e:  # noqa: BLE001
+        r["error"] = f"MSCI: {e}"
+    return r
 
 
 def fetch_aaii() -> dict:
@@ -668,6 +705,25 @@ def selftest() -> None:
         try:
             parse_ishares_characteristic(bad, "fundamentalsAndRisk-priceEarnings" if bad is pe else "fundamentalsAndRisk-realYield",
                                          "Real Yield"); raise AssertionError(f"should fail: {why}")
+        except ValueError:
+            pass
+    # Layout-mode text from page 1 of the real MSCI World factsheet (data as of 2026-10-30), trimmed.
+    fx = ("Index Factsheet\nMSCI World Index (USD)\n"
+          "INDEX PERFORMANCE — GROSS RETURNS   (%) (OCT 30, 2026)                     FUNDAMENTALS  (OCT 30, 2026)\n"
+          "                                ANNUALIZED\n"
+          "              1 Mo   3 Mo   1 Yr   YTD   3 Yr   5 Yr   10 Yr   Since       Div Yld (%)     P/E        P/E Fwd        P/BV\n"
+          "                                                       Dec 31, 1987\n\n"
+          "  MSCI World                             -0.75     0.66      12.53     11.25      22.80     10.99     13.50      8.98"
+          "            1.54        22.29        17.38         4.06\n\n"
+          "  MSCI Emerging Markets                  -8.04     -5.39     14.43     13.78      22.86      7.41      8.59      10.20"
+          "           2.19        13.68         8.70         2.20\n")
+    d, pe, det = parse_msci_fundamentals(fx)
+    assert (d, pe, det["pe_forward"]) == (dt.date(2026, 10, 30), 22.29, 17.38), (d, pe, det)
+    for bad in (fx.replace("P/E        P/E Fwd", "P/E Fwd        P/E"),   # columns swapped
+                fx.replace("      8.98            1.54", "            1.54"),  # a number missing
+                fx.replace("MSCI World Index (USD)", "MSCI ACWI Index (USD)")):
+        try:
+            parse_msci_fundamentals(bad); raise AssertionError("should fail")
         except ValueError:
             pass
     idx = pd.bdate_range("2025-09-01", periods=260)
