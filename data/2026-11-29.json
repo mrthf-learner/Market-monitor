@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T14:24:17+00:00",
+ "generated_at": "2026-11-29T14:25:29+00:00",
  "run_date": "2026-11-29",
  "summary": {
   "ok": 12,
@@ -278,7 +278,7 @@
   },
   {
    "id": "breadth",
-   "value": 59.5,
+   "value": 59.4,
    "asof": "2026-11-27",
    "unit": "%",
    "source": "Own calculation from Yahoo Finance daily closes",
@@ -289,8 +289,8 @@
    "error": null,
    "detail": {
     "above": 297,
-    "total": 499,
-    "pct": 59.5,
+    "total": 500,
+    "pct": 59.4,
     "not_on_latest_date": 1,
     "constituents_listed": 503
    }
