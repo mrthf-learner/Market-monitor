@@ -1,0 +1,272 @@
+{
+ "generated_at": "2026-11-29T13:00:44+00:00",
+ "run_date": "2026-11-29",
+ "summary": {
+  "ok": 6,
+  "check": 3,
+  "failed": 4
+ },
+ "rows": [
+  {
+   "id": "swld_level",
+   "value": 38.845,
+   "asof": "2026-11-27",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (SWLD.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/SWLD.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Latest daily close, converted to GBP",
+   "status": "check",
+   "flags": [
+    "second source (Stooq) unavailable, so the close is single-sourced"
+   ],
+   "error": null,
+   "detail": {
+    "yahoo_currency": "GBP",
+    "name": "SPDR MSCI World UCITS ETF (SWLD, LSE, GBP)",
+    "previous_closes": {
+     "2026-11-20": 37.645,
+     "2026-11-23": 38.81,
+     "2026-11-24": 38.13,
+     "2026-11-25": 37.495,
+     "2026-11-26": 38.52
+    },
+    "stooq": {
+     "url": "https://stooq.com/q/d/l/?s=swld.uk&i=d",
+     "error": "no Close column (Stooq may require an API key or returned an error page)"
+    },
+    "drawdown": -0.0499
+   }
+  },
+  {
+   "id": "swld_peak",
+   "value": 40.885,
+   "asof": "2026-11-27",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (SWLD.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/SWLD.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Highest daily close in the 52 weeks to the latest close",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "high_set_on": "2026-10-06",
+    "sessions_in_window": 251
+   }
+  },
+  {
+   "id": "lggg_level",
+   "value": 20.12,
+   "asof": "2026-11-27",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (LGGG.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/LGGG.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Latest daily close, converted to GBP",
+   "status": "check",
+   "flags": [
+    "second source (Stooq) unavailable, so the close is single-sourced"
+   ],
+   "error": null,
+   "detail": {
+    "yahoo_currency": "GBp",
+    "name": "L&G Global Equity UCITS ETF (LGGG, LSE, GBP)",
+    "previous_closes": {
+     "2026-11-20": 19.496,
+     "2026-11-23": 20.105,
+     "2026-11-24": 19.764,
+     "2026-11-25": 19.406,
+     "2026-11-26": 19.962
+    },
+    "stooq": {
+     "url": "https://stooq.com/q/d/l/?s=lggg.uk&i=d",
+     "error": "no Close column (Stooq may require an API key or returned an error page)"
+    },
+    "drawdown": -0.0525
+   }
+  },
+  {
+   "id": "lggg_peak",
+   "value": 21.235,
+   "asof": "2026-11-27",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (LGGG.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/LGGG.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Highest daily close in the 52 weeks to the latest close",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "high_set_on": "2026-10-06",
+    "sessions_in_window": 251
+   }
+  },
+  {
+   "id": "vwrl_level",
+   "value": 133.54,
+   "asof": "2026-11-27",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (VWRL.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/VWRL.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Latest daily close, converted to GBP",
+   "status": "check",
+   "flags": [
+    "second source (Stooq) unavailable, so the close is single-sourced"
+   ],
+   "error": null,
+   "detail": {
+    "yahoo_currency": "GBP",
+    "name": "Vanguard FTSE All-World UCITS ETF (VWRL, LSE, GBP)",
+    "previous_closes": {
+     "2026-11-20": 129.05,
+     "2026-11-23": 133.48,
+     "2026-11-24": 130.9,
+     "2026-11-25": 128.54,
+     "2026-11-26": 132.14
+    },
+    "stooq": {
+     "url": "https://stooq.com/q/d/l/?s=vwrl.uk&i=d",
+     "error": "no Close column (Stooq may require an API key or returned an error page)"
+    },
+    "drawdown": -0.0609
+   }
+  },
+  {
+   "id": "vwrl_peak",
+   "value": 142.2,
+   "asof": "2026-11-27",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (VWRL.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/VWRL.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Highest daily close in the 52 weeks to the latest close",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "high_set_on": "2026-10-06",
+    "sessions_in_window": 251
+   }
+  },
+  {
+   "id": "vix",
+   "value": 23.81,
+   "asof": "2026-11-27",
+   "unit": "",
+   "source": "Cboe VIX daily history",
+   "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+   "method": "Latest daily close",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "fred": {
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS",
+     "latest": "2026-11-26",
+     "value": 26.8
+    }
+   }
+  },
+  {
+   "id": "hy_oas",
+   "value": 3.77,
+   "asof": "2026-11-26",
+   "unit": "%",
+   "source": "FRED BAMLH0A0HYM2",
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+   "method": "Latest daily value of the ICE BofA US High Yield OAS",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "last_10": {
+     "2026-11-13": 3.23,
+     "2026-11-16": 3.34,
+     "2026-11-17": 3.43,
+     "2026-11-18": 3.47,
+     "2026-11-19": 3.52,
+     "2026-11-20": 3.76,
+     "2026-11-23": 3.63,
+     "2026-11-24": 3.72,
+     "2026-11-25": 3.77,
+     "2026-11-26": 3.77
+    },
+    "max_last_60_sessions": 3.77
+   }
+  },
+  {
+   "id": "cape_spx",
+   "value": null,
+   "asof": null,
+   "unit": "x",
+   "source": "multpl.com (Shiller CAPE, by month)",
+   "url": "https://www.multpl.com/shiller-pe/table/by-month",
+   "method": "Latest monthly row of the Shiller P/E table",
+   "status": "failed",
+   "flags": [],
+   "error": "multpl: HTTPSConnectionPool(host='www.multpl.com', port=443): Max retries exceeded with url: /shiller-pe/table/by-month (Caused by NewConnectionError(\"HTTPSConnection(host='www.multpl.com', port=443): Failed to establish a new connection: [Errno 61] Connection refused\"))",
+   "detail": {}
+  },
+  {
+   "id": "ilg_real",
+   "value": null,
+   "asof": null,
+   "unit": "%",
+   "source": "iShares £ Index-Linked Gilts UCITS ETF (portfolio real yield)",
+   "url": "https://www.ishares.com/uk/individual/en/products/251717/ishares-indexlinked-gilts-ucits-etf?switchLocale=y&siteEntryPassthrough=true",
+   "method": "Portfolio characteristics: Real Yield",
+   "status": "failed",
+   "flags": [],
+   "error": "iShares: 403 Client Error: Forbidden for url: https://www.ishares.com/uk/individual/en/products/251717/ishares-indexlinked-gilts-ucits-etf?switchLocale=y&siteEntryPassthrough=true",
+   "detail": {}
+  },
+  {
+   "id": "pe_msci",
+   "value": null,
+   "asof": null,
+   "unit": "x",
+   "source": "iShares Core MSCI World UCITS ETF (fund P/E ratio)",
+   "url": "https://www.ishares.com/uk/individual/en/products/251882/ishares-msci-world-ucits-etf-acc-fund?switchLocale=y&siteEntryPassthrough=true",
+   "method": "Portfolio characteristics: P/E Ratio (trailing)",
+   "status": "failed",
+   "flags": [],
+   "error": "iShares: 403 Client Error: Forbidden for url: https://www.ishares.com/uk/individual/en/products/251882/ishares-msci-world-ucits-etf-acc-fund?switchLocale=y&siteEntryPassthrough=true",
+   "detail": {}
+  },
+  {
+   "id": "aaii_bear",
+   "value": null,
+   "asof": null,
+   "unit": "%",
+   "source": "AAII Sentiment Survey (sentiment.xls)",
+   "url": "https://www.aaii.com/files/surveys/sentiment.xls",
+   "method": "Bearish share in the latest weekly survey",
+   "status": "failed",
+   "flags": [],
+   "error": "AAII: 403 Client Error: Forbidden for url: https://www.aaii.com/files/surveys/sentiment.xls",
+   "detail": {}
+  },
+  {
+   "id": "breadth",
+   "value": 59.4,
+   "asof": "2026-11-27",
+   "unit": "%",
+   "source": "Own calculation from Yahoo Finance daily closes",
+   "url": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+   "method": "Share of current S&P 500 members whose latest close is above their 200-session simple moving average",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "above": 297,
+    "total": 500,
+    "pct": 59.4,
+    "not_on_latest_date": 0,
+    "constituents_listed": 503
+   }
+  }
+ ],
+ "not_fetched_here": [
+  "fms_cash",
+  "fed",
+  "earnings"
+ ],
+ "note": "Candidate figures for review. Not written to the dashboard by this script."
+}
