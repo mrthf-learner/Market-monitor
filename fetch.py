@@ -165,22 +165,38 @@ def parse_multpl_table(html: str) -> tuple[dt.date, float, bool]:
     raise ValueError("no dated row in datatable")
 
 
-def parse_ishares_characteristic(html: str, label: str) -> tuple[float, dt.date]:
-    """Find a portfolio characteristic by its label on an iShares product page.
+def parse_ishares_characteristic(html: str, datapoint: str, label: str) -> tuple[float, dt.date]:
+    """Read one portfolio characteristic from an iShares product page.
 
-    iShares pages show e.g. '<span class="caption">Real Yield ... as of 26/Nov/2026</span>
-    ... <span class="data">2.07</span>'. The exact markup changes now and then,
-    so this looks for the label, then the first 'as of' date and the first
-    'data' value after it, within a short window.
+    Since late 2026 the pages are React-rendered. Each figure in the table is
+    tagged with a webqc-datapoint attribute, e.g. for 'fundamentalsAndRisk-realYield':
+      <span webqc-datapoint="...-label">Real Yield ...</span>
+      <div webqc-datapoint="...-asOf">as of 26/Nov/2026</div>
+      <span webqc-datapoint="...">2.07</span>
+    The page also embeds the same figure as JSON ({"formattedValue":"2.07",
+    "formattedAsOfDate":"26/Nov/2026",...,"fullName":"fundamentalsAndRisk.realYield"}).
+    We read the displayed figure, check its label reads as expected, and require the
+    embedded copy (when present) to agree. (Searching for the label text alone no
+    longer works: it first appears in a translation dictionary.)
     """
-    i = html.find(label)
-    if i < 0:
-        raise ValueError(f"label {label!r} not on page")
-    window = html[i:i + 2500]
-    d = re.search(r"as of\s*([0-3]?\d/[A-Za-z]{3}/\d{4})", window)
-    v = re.search(r'class="data"[^>]*>\s*(-?\d+(?:\.\d+)?)\s*%?\s*<', window)
+    dp = re.escape(datapoint)
+    lab = re.search(rf'webqc-datapoint="{dp}-label"[^>]*>(.*?)<[^<>]*webqc-datapoint="{dp}-asOf"', html, re.S)
+    if not lab:
+        raise ValueError(f"datapoint {datapoint!r} not on page")
+    shown = " ".join(re.sub(r"<[^>]*>", " ", re.sub(r"<svg.*?</svg>", "", lab.group(1), flags=re.S)).split())
+    if shown != label:
+        raise ValueError(f"datapoint {datapoint!r} is labelled {shown!r}, expected {label!r}")
+    d = re.search(rf'webqc-datapoint="{dp}-asOf"[^>]*>\s*as of\s*([0-3]?\d/[A-Za-z]{{3}}/\d{{4}})\s*<', html)
+    v = re.search(rf'<span[^>]*webqc-datapoint="{dp}"[^>]*>\s*(-?\d+(?:\.\d+)?)\s*%?\s*</span>', html)
     if not d or not v:
-        raise ValueError(f"value or date for {label!r} not found near label")
+        raise ValueError(f"value or date for {label!r} not found")
+    emb = re.search(r'\{"name":"[^"]*",[^{}]*"fullName":"%s"\}' % re.escape(datapoint.replace("-", ".", 1)),
+                    html_lib.unescape(html))
+    if emb:
+        e = json.loads(emb.group(0))
+        if (e.get("formattedValue"), e.get("formattedAsOfDate")) != (v.group(1), d.group(1)):
+            raise ValueError(f"displayed {v.group(1)} ({d.group(1)}) and embedded "
+                             f"{e.get('formattedValue')} ({e.get('formattedAsOfDate')}) disagree")
     asof = dt.datetime.strptime(d.group(1), "%d/%b/%Y").date()
     return float(v.group(1)), asof
 
@@ -335,11 +351,11 @@ def fetch_cape() -> dict:
 ISHARES_QS = "?switchLocale=y&siteEntryPassthrough=true"
 
 
-def fetch_ishares(id_, product_url, label, source, method, unit) -> dict:
+def fetch_ishares(id_, product_url, datapoint, label, source, method, unit) -> dict:
     url = product_url + ISHARES_QS
     r = row(id_, source=source, url=url, method=method, unit=unit)
     try:
-        v, d = parse_ishares_characteristic(get(url).text, label)
+        v, d = parse_ishares_characteristic(get(url).text, datapoint, label)
         r.update(value=round(v, 2), asof=str(d))
     except Exception as e:  # noqa: BLE001
         r["error"] = f"iShares: {e}"
@@ -350,7 +366,8 @@ def fetch_ilg_real() -> dict:
     return fetch_ishares(
         "ilg_real",
         "https://www.ishares.com/uk/individual/en/products/251717/ishares-indexlinked-gilts-ucits-etf",
-        "Real Yield", "iShares £ Index-Linked Gilts UCITS ETF (portfolio real yield)",
+        "fundamentalsAndRisk-realYield", "Real Yield",
+        "iShares £ Index-Linked Gilts UCITS ETF (portfolio real yield)",
         "Portfolio characteristics: Real Yield", "%")
 
 
@@ -360,7 +377,8 @@ def fetch_pe_msci() -> dict:
     return fetch_ishares(
         "pe_msci",
         "https://www.ishares.com/uk/individual/en/products/251882/ishares-msci-world-ucits-etf-acc-fund",
-        "P/E Ratio", "iShares Core MSCI World UCITS ETF (fund P/E ratio)",
+        "fundamentalsAndRisk-priceEarnings", "P/E Ratio",
+        "iShares Core MSCI World UCITS ETF (fund P/E ratio)",
         "Portfolio characteristics: P/E Ratio (trailing)", "x")
 
 
@@ -535,9 +553,34 @@ def selftest() -> None:
             '<tr><td>Nov 28, 2026</td><td>&#x2002;39.12 †</td></tr><tr><td>Nov 1, 2026</td><td>39.40</td></tr></table>')
     d, v, est = parse_multpl_table(html)
     assert (str(d), v, est) == ("2026-11-28", 39.12, True)
-    ish = ('<div><span class="caption">Real Yield<span class="as-of-date"> as of 26/Nov/2026</span></span>'
-           '<span class="data">2.07</span></div>')
-    assert parse_ishares_characteristic(ish, "Real Yield") == (2.07, dt.date(2026, 11, 26))
+    # Excerpts of the real iShares pages (fetched from GitHub Actions, 2026-11-29),
+    # trimmed: label/as-of/value cells, plus the embedded JSON copy of the figure.
+    ish = ('<th><span class="caption" webqc-datapoint="fundamentalsAndRisk-realYield-label"><span>Real<!-- --> </span>'
+           '<span class="lastword-and-tip"><span>Yield</span><span class="tip-inline"><button aria-label="Real Yield More Info">'
+           '<svg width="16" height="16"><path d="M8 16C10"></path></svg></button></span></span></span><span>'
+           '<div class="as-of-date oneds-body-s-compact" webqc-datapoint="fundamentalsAndRisk-realYield-asOf" '
+           'data-id="fundamentalsAndRisk-realYield-asOf">as of 26/Nov/2026</div></span></th>'
+           '<td class="data oneds-body-l-bold" webqc-datapoint="fundamentalsAndRisk-realYield" tabindex="-1" '
+           'data-id="fundamentalsAndRisk-realYield-data"><span class="" data-id="fundamentalsAndRisk-realYield-data" '
+           'webqc-datapoint="fundamentalsAndRisk-realYield">2.07</span></td>'
+           '<x data="{&quot;name&quot;:&quot;realYield&quot;,&quot;asOfDate&quot;:20261126,&quot;formattedAsOfDate&quot;:'
+           '&quot;26/Nov/2026&quot;,&quot;formattedValue&quot;:&quot;2.07&quot;,&quot;label&quot;:&quot;Real Yield&quot;,'
+           '&quot;value&quot;:2.06801,&quot;fullName&quot;:&quot;fundamentalsAndRisk.realYield&quot;}">')
+    # The label text first appears in a translation dictionary; the parser must not be fooled by it.
+    decoy = '&quot;label.yielddata.realyieldtomaturity&quot;:[{&quot;text&quot;:&quot;Real Yield to Maturity&quot;}]'
+    assert parse_ishares_characteristic(decoy + ish, "fundamentalsAndRisk-realYield", "Real Yield") == (2.07, dt.date(2026, 11, 26))
+    pe = ('<span class="caption" webqc-datapoint="fundamentalsAndRisk-priceEarnings-label"><span>P/E<!-- --> </span>'
+          '<span class="lastword-and-tip"><span>Ratio</span></span></span><span><div class="as-of-date oneds-body-s-compact" '
+          'webqc-datapoint="fundamentalsAndRisk-priceEarnings-asOf">as of 26/Nov/2026</div></span></th>'
+          '<td class="data oneds-body-l-bold" webqc-datapoint="fundamentalsAndRisk-priceEarnings" tabindex="-1">'
+          '<span class="" webqc-datapoint="fundamentalsAndRisk-priceEarnings">23.89</span></td>')
+    assert parse_ishares_characteristic(pe, "fundamentalsAndRisk-priceEarnings", "P/E Ratio") == (23.89, dt.date(2026, 11, 26))
+    for bad, why in ((pe, "P/E Ratio"), (ish.replace("&quot;2.07&quot;", "&quot;2.10&quot;"), "disagree")):
+        try:
+            parse_ishares_characteristic(bad, "fundamentalsAndRisk-priceEarnings" if bad is pe else "fundamentalsAndRisk-realYield",
+                                         "Real Yield"); raise AssertionError(f"should fail: {why}")
+        except ValueError:
+            pass
     idx = pd.bdate_range("2025-09-01", periods=260)
     up = pd.Series(range(260), index=idx, dtype=float)
     down = pd.Series(range(260, 0, -1), index=idx, dtype=float)
