@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T14:01:31+00:00",
+ "generated_at": "2026-11-29T14:24:17+00:00",
  "run_date": "2026-11-29",
  "summary": {
   "ok": 12,
@@ -37,7 +37,7 @@
      "sell": 38.785,
      "buy": 38.805,
      "market_status": "close",
-     "page_time": "2026-11-29T14:00:58.000+00:00",
+     "page_time": "2026-11-29T14:23:44.000+00:00",
      "latest_diff": 0.0,
      "previous_diff": 0.0
     },
@@ -90,7 +90,7 @@
      "sell": 20.1,
      "buy": 20.11,
      "market_status": "close",
-     "page_time": "2026-11-29T14:00:59.000+00:00",
+     "page_time": "2026-11-29T14:23:45.000+00:00",
      "latest_diff": 0.0,
      "previous_diff": 0.0
     },
@@ -143,7 +143,7 @@
      "sell": 133.34,
      "buy": 133.38,
      "market_status": "close",
-     "page_time": "2026-11-29T14:01:00.000+00:00",
+     "page_time": "2026-11-29T14:23:46.000+00:00",
      "latest_diff": 0.0,
      "previous_diff": 0.0
     },
@@ -244,16 +244,20 @@
   },
   {
    "id": "pe_msci",
-   "value": 23.89,
-   "asof": "2026-11-26",
+   "value": 22.29,
+   "asof": "2026-10-30",
    "unit": "x",
-   "source": "iShares Core MSCI World UCITS ETF (fund P/E ratio)",
-   "url": "https://www.ishares.com/uk/individual/en/products/251882/ishares-msci-world-ucits-etf-acc-fund?switchLocale=y&siteEntryPassthrough=true",
-   "method": "Portfolio characteristics: P/E Ratio (trailing)",
+   "source": "MSCI World Index (USD) factsheet",
+   "url": "https://www.msci.com/documents/10199/178e6643-6ae6-47b9-82be-e1fc565ededb",
+   "method": "Fundamentals table, P/E (trailing), MSCI World row; month-end figure",
    "status": "ok",
    "flags": [],
    "error": null,
-   "detail": {}
+   "detail": {
+    "div_yield": 1.54,
+    "pe_forward": 17.38,
+    "price_to_book": 4.06
+   }
   },
   {
    "id": "aaii_bear",
@@ -274,7 +278,7 @@
   },
   {
    "id": "breadth",
-   "value": 59.4,
+   "value": 59.5,
    "asof": "2026-11-27",
    "unit": "%",
    "source": "Own calculation from Yahoo Finance daily closes",
@@ -285,8 +289,8 @@
    "error": null,
    "detail": {
     "above": 297,
-    "total": 500,
-    "pct": 59.4,
+    "total": 499,
+    "pct": 59.5,
     "not_on_latest_date": 1,
     "constituents_listed": 503
    }
