@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-11-29T13:00:44+00:00",
+ "generated_at": "2026-11-29T13:08:05+00:00",
  "run_date": "2026-11-29",
  "summary": {
   "ok": 6,
-  "check": 3,
-  "failed": 4
+  "check": 4,
+  "failed": 3
  },
  "rows": [
   {
@@ -201,7 +201,7 @@
    "method": "Latest monthly row of the Shiller P/E table",
    "status": "failed",
    "flags": [],
-   "error": "multpl: HTTPSConnectionPool(host='www.multpl.com', port=443): Max retries exceeded with url: /shiller-pe/table/by-month (Caused by NewConnectionError(\"HTTPSConnection(host='www.multpl.com', port=443): Failed to establish a new connection: [Errno 61] Connection refused\"))",
+   "error": "multpl: HTTPSConnectionPool(host='www.multpl.com', port=443): Max retries exceeded with url: /shiller-pe/table/by-month (Caused by NewConnectionError(\"HTTPSConnection(host='www.multpl.com', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))",
    "detail": {}
   },
   {
@@ -214,7 +214,7 @@
    "method": "Portfolio characteristics: Real Yield",
    "status": "failed",
    "flags": [],
-   "error": "iShares: 403 Client Error: Forbidden for url: https://www.ishares.com/uk/individual/en/products/251717/ishares-indexlinked-gilts-ucits-etf?switchLocale=y&siteEntryPassthrough=true",
+   "error": "iShares: value or date for 'Real Yield' not found near label",
    "detail": {}
   },
   {
@@ -227,25 +227,29 @@
    "method": "Portfolio characteristics: P/E Ratio (trailing)",
    "status": "failed",
    "flags": [],
-   "error": "iShares: 403 Client Error: Forbidden for url: https://www.ishares.com/uk/individual/en/products/251882/ishares-msci-world-ucits-etf-acc-fund?switchLocale=y&siteEntryPassthrough=true",
+   "error": "iShares: value or date for 'P/E Ratio' not found near label",
    "detail": {}
   },
   {
    "id": "aaii_bear",
-   "value": null,
-   "asof": null,
+   "value": 42.2,
+   "asof": "2026-11-19",
    "unit": "%",
    "source": "AAII Sentiment Survey (sentiment.xls)",
    "url": "https://www.aaii.com/files/surveys/sentiment.xls",
    "method": "Bearish share in the latest weekly survey",
-   "status": "failed",
-   "flags": [],
-   "error": "AAII: 403 Client Error: Forbidden for url: https://www.aaii.com/files/surveys/sentiment.xls",
-   "detail": {}
+   "status": "check",
+   "flags": [
+    "figure is 10 days old (limit 9)"
+   ],
+   "error": null,
+   "detail": {
+    "previous_week": 51.4
+   }
   },
   {
    "id": "breadth",
-   "value": 59.4,
+   "value": 59.5,
    "asof": "2026-11-27",
    "unit": "%",
    "source": "Own calculation from Yahoo Finance daily closes",
@@ -256,9 +260,9 @@
    "error": null,
    "detail": {
     "above": 297,
-    "total": 500,
-    "pct": 59.4,
-    "not_on_latest_date": 0,
+    "total": 499,
+    "pct": 59.5,
+    "not_on_latest_date": 1,
     "constituents_listed": 503
    }
   }
