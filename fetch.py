@@ -170,24 +170,49 @@ def parse_fred_csv(text: str) -> pd.Series:
     return df.set_index(date_col)[val_col]
 
 
-MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
+def parse_shiller_link(html: str) -> str:
+    """The current ie_data.xls link on shillerdata.com's home page.
+
+    The file's address carries a version that changes with each update, so it is
+    read from the page each time. (Older fixed copies, e.g. econ.yale.edu, are stale.)
+    """
+    links = re.findall(r'href="([^"]*ie_data\.xls[^"]*)"', html)
+    if not links:
+        raise ValueError("no ie_data.xls link on shillerdata.com")
+    if len(set(links)) > 1:
+        raise ValueError(f"several ie_data.xls links on shillerdata.com: {sorted(set(links))}")
+    u = html_lib.unescape(links[0])
+    return "https:" + u if u.startswith("//") else u
 
 
-def parse_multpl_table(html: str) -> tuple[dt.date, float, bool]:
-    """First data row of multpl's by-month table: (date, value, is_estimate)."""
-    m = re.search(r'<table[^>]*id="datatable"(.*?)</table>', html, re.S)
-    if not m:
-        raise ValueError("datatable not found")
-    body = m.group(1)
-    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S):
-        cells = [html_lib.unescape(re.sub(r"<[^>]+>", "", c)).strip()
-                 for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
-        if len(cells) >= 2 and re.match(rf"({MONTHS})\s+\d{{1,2}},\s+\d{{4}}", cells[0]):
-            d = dt.datetime.strptime(cells[0], "%b %d, %Y").date()
-            est = "†" in cells[1] or "estimate" in tr.lower()
-            num = re.search(r"-?\d+(\.\d+)?", cells[1].replace(",", ""))
-            return d, float(num.group(0)), est
-    raise ValueError("no dated row in datatable")
+def parse_shiller_rows(raw: pd.DataFrame) -> tuple[dt.date, float, dict]:
+    """Latest CAPE from the 'Data' sheet of Shiller's ie_data.xls (read with header=None).
+
+    The header row has 'Date' in the first column and 'CAPE' further along. Dates are
+    stored as numbers, year.month: 2026.1 is October, 2026.11 November. The 'Date
+    Fraction' column (year + (month - 0.5) / 12) must agree, which catches a misread month.
+    """
+    hdr = next((i for i in range(min(len(raw), 20)) if str(raw.iat[i, 0]).strip() == "Date"), None)
+    if hdr is None:
+        raise ValueError("no 'Date' header row")
+    names = [str(x).strip() for x in raw.iloc[hdr].tolist()]
+    if "CAPE" not in names or "Fraction" not in names:
+        raise ValueError(f"header row lacks CAPE or Fraction: {names}")
+    ci, fi = names.index("CAPE"), names.index("Fraction")
+    df = raw.iloc[hdr + 1:, [0, fi, ci]].apply(pd.to_numeric, errors="coerce").dropna()
+    if df.empty:
+        raise ValueError("no CAPE values")
+    ym, frac, cape = (float(x) for x in df.iloc[-1])
+    year = int(ym)
+    month = round((ym - year) * 100)
+    if not 1 <= month <= 12 or abs(year + (month - 0.5) / 12 - frac) > 0.01:
+        raise ValueError(f"date {ym} and date fraction {frac} disagree")
+    prev = float(df.iloc[-2, 2]) if len(df) > 1 else None
+    return dt.date(year, month, 1), cape, {"previous_month": prev}
+
+
+def parse_shiller_xls(content: bytes) -> tuple[dt.date, float, dict]:
+    return parse_shiller_rows(pd.read_excel(io.BytesIO(content), sheet_name="Data", header=None))
 
 
 def parse_ishares_characteristic(html: str, datapoint: str, label: str) -> tuple[float, dt.date]:
@@ -364,17 +389,21 @@ def fetch_hy_oas() -> dict:
 
 
 def fetch_cape() -> dict:
-    url = "https://www.multpl.com/shiller-pe/table/by-month"
-    r = row("cape_spx", source="multpl.com (Shiller CAPE, by month)", url=url, unit="x",
-            method="Latest monthly row of the Shiller P/E table")
+    # multpl.com (the previous source, which republishes this series) refused all
+    # connections in Nov 2026, from both a home network and GitHub Actions.
+    home = "https://shillerdata.com/"
+    r = row("cape_spx", source="Robert Shiller, ie_data.xls (shillerdata.com)", url=home, unit="x",
+            method="CAPE column, latest monthly row; dated the 1st of that month")
     try:
-        d, v, est = parse_multpl_table(get(url).text)
+        url = parse_shiller_link(get(home).text)
+        r["url"] = url
+        d, v, det = parse_shiller_xls(get(url).content)
         r.update(value=round(v, 1), asof=str(d))
-        r["detail"] = {"estimate": est}
-        if est:
-            r["detail"]["note"] = "current-month figure is multpl's live estimate"
+        r["detail"] = {"cape_unrounded": round(v, 4), **det,
+                       "note": "Shiller's latest month uses a part-month price and estimated "
+                               "CPI, and is revised later"}
     except Exception as e:  # noqa: BLE001
-        r["error"] = f"multpl: {e}"
+        r["error"] = f"Shiller: {e}"
     return r
 
 
@@ -591,10 +620,28 @@ def selftest() -> None:
     fs = parse_fred_csv("observation_date,BAMLH0A0HYM2\n2026-11-24,3.72\n2026-11-25,3.77\n2026-11-26,3.77\n")
     assert (str(fs.index[-1]), float(fs.iloc[-1])) == ("2026-11-26", 3.77)
     assert FRED_HEADERS["User-Agent"] != UA  # FRED resets browser-UA script requests
-    html = ('<table id="datatable"><tr><th>Date</th><th>Value</th></tr>'
-            '<tr><td>Nov 28, 2026</td><td>&#x2002;39.12 †</td></tr><tr><td>Nov 1, 2026</td><td>39.40</td></tr></table>')
-    d, v, est = parse_multpl_table(html)
-    assert (str(d), v, est) == ("2026-11-28", 39.12, True)
+    # Real shillerdata.com link (2026-11-29) and header + last rows of ie_data.xls 'Data' sheet.
+    assert parse_shiller_link('<a href="//img1.wsimg.com/blobby/go/e5e77e0b-59d1-44d9-ab25-4763ac982e53/downloads/'
+                              '249997aa-1eef-4237-93ec-2d319f7881ab/ie_data.xls?ver=1794837439406">Data</a>') == (
+        "https://img1.wsimg.com/blobby/go/e5e77e0b-59d1-44d9-ab25-4763ac982e53/downloads/"
+        "249997aa-1eef-4237-93ec-2d319f7881ab/ie_data.xls?ver=1794837439406")
+    nan = float("nan")
+    sh = pd.DataFrame([
+        [nan, "Comp.", "Dividend", "Earnings", "Price", nan, "Rate GS10", "Real", "Real", "Return", "Real", "Scaled", "P/E10 or"],
+        ["Date", "P", "D", "E", "CPI", "Fraction", "Rate GS10", "Price", "Dividend", "Price", "Earnings", "Earnings", "CAPE"],
+        [2026.09, 7669.414286, 81.9895, 295.5184, 337.511, 2026.708333, 4.99, 7712.549, 82.45, 5274730.2, 297.18, 203246.3, 40.268315],
+        [2026.1, 7726.692727, nan, nan, 338.7765, 2026.791667, 5.13, 7741.124, nan, 5294273.2, nan, nan, 40.117401],
+        [2026.11, 7619.38, nan, nan, 339.40925, 2026.875, 4.88, 7619.38, nan, 5211010.5, nan, nan, 39.374477],
+        ["Note", nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan]])
+    d, v, det = parse_shiller_rows(sh)
+    assert (d, round(v, 2), round(det["previous_month"], 2)) == (dt.date(2026, 11, 1), 39.37, 40.12)
+    d, _, _ = parse_shiller_rows(sh.iloc[:4])  # last row 2026.1 must read as October, not January
+    assert d == dt.date(2026, 10, 1)
+    try:
+        bad = sh.copy(); bad.iat[4, 5] = 2026.125
+        parse_shiller_rows(bad); raise AssertionError("month/fraction mismatch should fail")
+    except ValueError:
+        pass
     # Excerpts of the real iShares pages (fetched from GitHub Actions, 2026-11-29),
     # trimmed: label/as-of/value cells, plus the embedded JSON copy of the figure.
     ish = ('<th><span class="caption" webqc-datapoint="fundamentalsAndRisk-realYield-label"><span>Real<!-- --> </span>'

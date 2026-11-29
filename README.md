@@ -14,7 +14,7 @@ This script never writes to the dashboard itself.
 | `vwrl_level`, `vwrl_peak` | Yahoo Finance daily closes, VWRL.L | Hargreaves Lansdown latest and previous close |
 | `vix` | Cboe's own VIX history file | FRED VIXCLS |
 | `hy_oas` | FRED BAMLH0A0HYM2 | – |
-| `cape_spx` | multpl.com Shiller P/E by month | – |
+| `cape_spx` | Robert Shiller's `ie_data.xls` (linked from shillerdata.com), CAPE column, latest month | – |
 | `ilg_real` | iShares £ Index-Linked Gilts ETF page, "Real Yield" | – |
 | `pe_msci` | iShares Core MSCI World ETF page, "P/E Ratio" | – |
 | `aaii_bear` | AAII `sentiment.xls` | – |
