@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-11-29T13:08:05+00:00",
+ "generated_at": "2026-11-29T13:41:25+00:00",
  "run_date": "2026-11-29",
  "summary": {
-  "ok": 6,
+  "ok": 8,
   "check": 4,
-  "failed": 3
+  "failed": 1
  },
  "rows": [
   {
@@ -206,28 +206,28 @@
   },
   {
    "id": "ilg_real",
-   "value": null,
-   "asof": null,
+   "value": 2.07,
+   "asof": "2026-11-26",
    "unit": "%",
    "source": "iShares £ Index-Linked Gilts UCITS ETF (portfolio real yield)",
    "url": "https://www.ishares.com/uk/individual/en/products/251717/ishares-indexlinked-gilts-ucits-etf?switchLocale=y&siteEntryPassthrough=true",
    "method": "Portfolio characteristics: Real Yield",
-   "status": "failed",
+   "status": "ok",
    "flags": [],
-   "error": "iShares: value or date for 'Real Yield' not found near label",
+   "error": null,
    "detail": {}
   },
   {
    "id": "pe_msci",
-   "value": null,
-   "asof": null,
+   "value": 23.89,
+   "asof": "2026-11-26",
    "unit": "x",
    "source": "iShares Core MSCI World UCITS ETF (fund P/E ratio)",
    "url": "https://www.ishares.com/uk/individual/en/products/251882/ishares-msci-world-ucits-etf-acc-fund?switchLocale=y&siteEntryPassthrough=true",
    "method": "Portfolio characteristics: P/E Ratio (trailing)",
-   "status": "failed",
+   "status": "ok",
    "flags": [],
-   "error": "iShares: value or date for 'P/E Ratio' not found near label",
+   "error": null,
    "detail": {}
   },
   {
@@ -249,7 +249,7 @@
   },
   {
    "id": "breadth",
-   "value": 59.5,
+   "value": 59.4,
    "asof": "2026-11-27",
    "unit": "%",
    "source": "Own calculation from Yahoo Finance daily closes",
@@ -260,8 +260,8 @@
    "error": null,
    "detail": {
     "above": 297,
-    "total": 499,
-    "pct": 59.5,
+    "total": 500,
+    "pct": 59.4,
     "not_on_latest_date": 1,
     "constituents_listed": 503
    }
