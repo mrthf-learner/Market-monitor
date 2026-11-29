@@ -1,6 +1,6 @@
 # Buy-the-dip data
 
-A weekly fetch of the figures behind Tim's buy-the-dip dashboard. GitHub Actions runs
+A weekly fetch of the figures behind Tim's market-monitor dashboard. GitHub Actions runs
 `fetch.py` every Saturday at 04:23 UTC and commits the result to `data/latest.json`
 (plus a dated copy). Claude then reviews that file before anything reaches the dashboard.
 This script never writes to the dashboard itself.
