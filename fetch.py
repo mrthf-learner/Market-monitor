@@ -49,10 +49,13 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 # ---------------------------------------------------------------- settings --
 
 ETFS = {
-    # id prefix: (Yahoo symbol, Stooq symbol, name)
-    "swld": ("SWLD.L", "swld.uk", "SPDR MSCI World UCITS ETF (SWLD, LSE, GBP)"),
-    "lggg": ("LGGG.L", "lggg.uk", "L&G Global Equity UCITS ETF (LGGG, LSE, GBP)"),
-    "vwrl": ("VWRL.L", "vwrl.uk", "Vanguard FTSE All-World UCITS ETF (VWRL, LSE, GBP)"),
+    # id prefix: (Yahoo symbol, Hargreaves Lansdown page, name)
+    "swld": ("SWLD.L", "https://www.hl.co.uk/shares/shares-search-results/s/spdr-msci-world-ucits-etf-bgr32c9",
+             "SPDR MSCI World UCITS ETF (SWLD, LSE, GBP)"),
+    "lggg": ("LGGG.L", "https://www.hl.co.uk/shares/shares-search-results/l/l-and-g-global-equity-ucits-etf-usdgbp-acc-bf5cy25",
+             "L&G Global Equity UCITS ETF (LGGG, LSE, GBP)"),
+    "vwrl": ("VWRL.L", "https://www.hl.co.uk/shares/shares-search-results/v/vanguard-ftse-all-world-ucits-etf-usd-dist-b7nllh2",
+             "Vanguard FTSE All-World UCITS ETF (VWRL, LSE, GBP)"),
 }
 
 # Maximum age in days of the figure's own date, relative to the run date.
@@ -120,12 +123,34 @@ def to_gbp(series: pd.Series, currency: str) -> pd.Series:
     raise ValueError(f"unexpected currency {currency!r}")
 
 
-def parse_stooq_csv(text: str) -> pd.Series:
-    df = pd.read_csv(io.StringIO(text))
-    if "Close" not in df.columns:
-        raise ValueError("no Close column (Stooq may require an API key or returned an error page)")
-    df["Date"] = pd.to_datetime(df["Date"]).dt.date
-    return df.set_index("Date")["Close"].astype("float64").dropna()
+def parse_hl_quote(html: str) -> dict:
+    """Quote from a Hargreaves Lansdown share page, all prices in GBP.
+
+    The page embeds its data as JSON (<script id="__NEXT_DATA__">). Under
+    props.pageProps.investmentDetails: 'close' is the previous session's close and
+    'change' is the last session's move from it, so close + change is the latest
+    price; once the market has shut, that is the closing price. 'sell'/'buy' are
+    the dealing spread, not a close. HL gives no date for these figures.
+    """
+    m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', html, re.S)
+    if not m:
+        raise ValueError("no __NEXT_DATA__ on page")
+    d = json.loads(m.group(1))["props"]["pageProps"]["investmentDetails"]
+
+    def gbp(p: dict) -> float:
+        cur = p.get("currency")
+        if cur in ("GBX", "GBp"):
+            return float(p["value"]) / 100.0
+        if cur == "GBP":
+            return float(p["value"])
+        raise ValueError(f"unexpected HL currency {cur!r}")
+
+    prev = gbp(d["close"])
+    return {"epic": d.get("epicCode"), "currency": d["close"]["currency"],
+            "previous_close": round(prev, 4), "last": round(prev + gbp(d["change"]["price"]), 4),
+            "sell": round(gbp(d["sell"]), 4), "buy": round(gbp(d["buy"]), 4),
+            "market_status": d["exchange"]["market_status"],
+            "page_time": d["exchange"]["current_timestamp"]}
 
 
 def parse_cboe_vix(text: str) -> tuple[dt.date, float]:
@@ -247,7 +272,7 @@ def breadth_from_closes(closes: pd.DataFrame, min_valid=200) -> dict:
 
 # ----------------------------------------------------------------- fetchers --
 
-def fetch_etf(prefix: str, yahoo: str, stooq: str, name: str) -> list[dict]:
+def fetch_etf(prefix: str, yahoo: str, hl_url: str, name: str) -> list[dict]:
     url = (f"https://query2.finance.yahoo.com/v8/finance/chart/{yahoo}"
            "?range=13mo&interval=1d&includeAdjustedClose=true")
     lvl = row(f"{prefix}_level", source=f"Yahoo Finance chart data ({yahoo})", url=url,
@@ -270,24 +295,29 @@ def fetch_etf(prefix: str, yahoo: str, stooq: str, name: str) -> list[dict]:
             r["error"] = f"Yahoo: {e}"
         return [lvl, peak]
 
-    # Cross-check the latest close against Stooq.
-    surl = f"https://stooq.com/q/d/l/?s={stooq}&i=d"
+    # Cross-check against Hargreaves Lansdown. HL's prices carry no date, so both of
+    # its figures must match: its latest price against Yahoo's latest close, and its
+    # previous close against Yahoo's close the session before. Two matches pin the dates.
     try:
-        ss = parse_stooq_csv(get(surl).text)
-        d = dt.date.fromisoformat(lvl["asof"])
-        if d in ss.index:
-            sv = float(ss.loc[d])
-            if 50 < sv / lvl["value"] < 200:  # Stooq quotes LSE lines in pence
-                sv /= 100.0
-            diff = abs(sv / lvl["value"] - 1)
-            lvl["detail"]["stooq"] = {"url": surl, "close_gbp": round(sv, 4), "diff": round(diff, 4)}
-            if diff > CROSS_TOL["etf"]:
-                lvl["flags"].append(f"Yahoo and Stooq closes for {d} differ by {diff:.1%}")
+        q = parse_hl_quote(get(hl_url).text)
+        lvl["detail"]["hl"] = {"url": hl_url, **q}
+        ticker = yahoo.split(".")[0]
+        if q["epic"] != ticker:
+            raise ValueError(f"HL page is for {q['epic']!r}, expected {ticker!r}")
+        if q["market_status"] != "close":
+            lvl["flags"].append(f"HL shows the market {q['market_status']!r}, so its price is live, "
+                                "not a close: second-source check skipped")
         else:
-            lvl["detail"]["stooq"] = {"url": surl, "note": f"no Stooq row for {d}; latest {ss.index[-1]}"}
+            for what, hv, yv, yd in (("latest", q["last"], float(s.iloc[-1]), s.index[-1]),
+                                     ("previous", q["previous_close"], float(s.iloc[-2]), s.index[-2])):
+                diff = abs(hv / yv - 1)
+                lvl["detail"]["hl"][f"{what}_diff"] = round(diff, 4)
+                if diff > CROSS_TOL["etf"]:
+                    lvl["flags"].append(f"HL {what} close £{hv} and Yahoo's for {yd} £{round(yv, 4)} "
+                                        f"differ by {diff:.1%}")
     except Exception as e:  # noqa: BLE001
-        lvl["detail"]["stooq"] = {"url": surl, "error": str(e)}
-        lvl["flags"].append("second source (Stooq) unavailable, so the close is single-sourced")
+        lvl["detail"]["hl"] = {"url": hl_url, "error": str(e)}
+        lvl["flags"].append("second source (HL) unavailable, so the close is single-sourced")
     return [lvl, peak]
 
 
@@ -540,7 +570,19 @@ def selftest() -> None:
         to_gbp(s, "USD"); raise AssertionError("USD should be rejected")
     except ValueError:
         pass
-    assert parse_stooq_csv("Date,Open,High,Low,Close,Volume\n2026-11-27,1,1,1,11250,10\n").iloc[-1] == 11250
+    # Trimmed from the real HL LGGG page (fetched Sun 2026-11-29): quoted in pence (GBX).
+    hl = ('<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"investmentDetails":'
+          '{"sedol":"BF5CY25","epicCode":"LGGG","sell":{"currency":"GBX","value":2010},'
+          '"buy":{"currency":"GBX","value":2011},"change":{"percent":0.79,"price":{"currency":"GBX","value":15.8}},'
+          '"close":{"value":1996.2,"currency":"GBX"},"currency":"GBX","exchange":{"auction_status":"close",'
+          '"current_timestamp":"2026-11-29T13:55:33.000+00:00","is_trading_day":false,"market_status":"close"}}}}}</script>')
+    q = parse_hl_quote(hl)
+    # Yahoo's closes for 26 and 27 Nov were 1,996.2p and 2,012.0p.
+    assert (q["epic"], q["previous_close"], q["last"], q["sell"], q["market_status"]) == ("LGGG", 19.962, 20.12, 20.10, "close"), q
+    try:
+        parse_hl_quote(hl.replace('"GBX"', '"USD"')); raise AssertionError("USD should be rejected")
+    except ValueError:
+        pass
     d, v = parse_cboe_vix("DATE,OPEN,HIGH,LOW,CLOSE\n11/26/2026,25,26,24,25.1\n11/27/2026,24,25,23,23.81\n")
     assert (str(d), v) == ("2026-11-27", 23.81)
     fs = parse_fred_csv("observation_date,BAMLH0A0HYM2\n2026-11-25,3.77\n2026-11-26,3.77\n2026-11-27,\n")

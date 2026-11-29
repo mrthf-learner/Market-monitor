@@ -9,9 +9,9 @@ This script never writes to the dashboard itself.
 
 | Row | Source | Second check |
 |---|---|---|
-| `swld_level`, `swld_peak` | Yahoo Finance daily closes, SWLD.L | Stooq close on the same date |
-| `lggg_level`, `lggg_peak` | Yahoo Finance daily closes, LGGG.L | Stooq close on the same date |
-| `vwrl_level`, `vwrl_peak` | Yahoo Finance daily closes, VWRL.L | Stooq close on the same date |
+| `swld_level`, `swld_peak` | Yahoo Finance daily closes, SWLD.L | Hargreaves Lansdown latest and previous close |
+| `lggg_level`, `lggg_peak` | Yahoo Finance daily closes, LGGG.L | Hargreaves Lansdown latest and previous close |
+| `vwrl_level`, `vwrl_peak` | Yahoo Finance daily closes, VWRL.L | Hargreaves Lansdown latest and previous close |
 | `vix` | Cboe's own VIX history file | FRED VIXCLS |
 | `hy_oas` | FRED BAMLH0A0HYM2 | – |
 | `cape_spx` | multpl.com Shiller P/E by month | – |
@@ -33,7 +33,10 @@ price drops slightly on each ex-dividend date; its drawdown is a price drawdown.
   breadth; about a week for weekly and fund-page figures; 40 days for monthly CAPE).
 - **Plausible range**: catches the parser reading the wrong number.
 - **Week-on-week move**: large moves are flagged for a second look, not rejected.
-- **Second source**: ETF closes against Stooq, VIX against FRED.
+- **Second source**: ETF closes against Hargreaves Lansdown, VIX against FRED. HL's
+  prices are undated, so both HL's latest price and its previous close must match
+  Yahoo's last two closes. If HL shows the market open (a run during trading hours),
+  its price is live, not a close, and the comparison is skipped and flagged.
 - **Consistency**: each 52-week high must be at least the latest close, and the three
   funds' weekly moves must be within 3 percentage points of each other.
 
