@@ -1,0 +1,362 @@
+{
+ "generated_at": "2026-12-26T11:02:30+00:00",
+ "run_date": "2026-12-26",
+ "summary": {
+  "ok": 11,
+  "check": 1,
+  "failed": 1
+ },
+ "rows": [
+  {
+   "id": "swld_level",
+   "value": 40.395,
+   "asof": "2026-12-24",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (SWLD.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/SWLD.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Latest daily close, converted to GBP",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "yahoo_currency": "GBP",
+    "name": "SPDR MSCI World UCITS ETF (SWLD, LSE, GBP)",
+    "previous_closes": {
+     "2026-12-15": 38.055,
+     "2026-12-16": 37.975,
+     "2026-12-17": 39.1,
+     "2026-12-22": 39.835,
+     "2026-12-23": 40.165
+    },
+    "hl": {
+     "url": "https://www.hl.co.uk/shares/shares-search-results/s/spdr-msci-world-ucits-etf-bgr32c9",
+     "epic": "SWLD",
+     "currency": "GBP",
+     "previous_close": 40.395,
+     "last": 40.395,
+     "sell": 40.375,
+     "buy": 40.415,
+     "market_status": "close",
+     "page_time": "2026-12-26T11:02:05.000+00:00",
+     "latest_diff": 0.0,
+     "previous_diff": 0.0057
+    },
+    "previous": {
+     "value": 39.1,
+     "asof": "2026-12-17",
+     "change": 0.0331
+    },
+    "drawdown": -0.012
+   }
+  },
+  {
+   "id": "swld_peak",
+   "value": 40.885,
+   "asof": "2026-12-24",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (SWLD.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/SWLD.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Highest daily close in the 52 weeks to the latest close",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "high_set_on": "2026-10-06",
+    "sessions_in_window": 250,
+    "previous": {
+     "value": 40.885,
+     "asof": "2026-12-17",
+     "change": 0.0
+    }
+   }
+  },
+  {
+   "id": "lggg_level",
+   "value": 20.915,
+   "asof": "2026-12-24",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (LGGG.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/LGGG.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Latest daily close, converted to GBP",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "yahoo_currency": "GBp",
+    "name": "L&G Global Equity UCITS ETF (LGGG, LSE, GBP)",
+    "previous_closes": {
+     "2026-12-15": 19.71,
+     "2026-12-16": 19.672,
+     "2026-12-17": 20.26,
+     "2026-12-22": 20.64,
+     "2026-12-23": 20.815
+    },
+    "hl": {
+     "url": "https://www.hl.co.uk/shares/shares-search-results/l/l-and-g-global-equity-ucits-etf-usdgbp-acc-bf5cy25",
+     "epic": "LGGG",
+     "currency": "GBX",
+     "previous_close": 20.915,
+     "last": 20.915,
+     "sell": 20.92,
+     "buy": 20.93,
+     "market_status": "close",
+     "page_time": "2026-12-26T11:02:05.000+00:00",
+     "latest_diff": 0.0,
+     "previous_diff": 0.0048
+    },
+    "previous": {
+     "value": 20.26,
+     "asof": "2026-12-17",
+     "change": 0.0323
+    },
+    "drawdown": -0.0151
+   }
+  },
+  {
+   "id": "lggg_peak",
+   "value": 21.235,
+   "asof": "2026-12-24",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (LGGG.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/LGGG.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Highest daily close in the 52 weeks to the latest close",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "high_set_on": "2026-10-06",
+    "sessions_in_window": 250,
+    "previous": {
+     "value": 21.235,
+     "asof": "2026-12-17",
+     "change": 0.0
+    }
+   }
+  },
+  {
+   "id": "vwrl_level",
+   "value": 138.03,
+   "asof": "2026-12-24",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (VWRL.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/VWRL.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Latest daily close, converted to GBP",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "yahoo_currency": "GBP",
+    "name": "Vanguard FTSE All-World UCITS ETF (VWRL, LSE, GBP)",
+    "previous_closes": {
+     "2026-12-15": 131.01,
+     "2026-12-16": 130.93,
+     "2026-12-17": 134.38,
+     "2026-12-22": 136.28,
+     "2026-12-23": 137.35
+    },
+    "hl": {
+     "url": "https://www.hl.co.uk/shares/shares-search-results/v/vanguard-ftse-all-world-ucits-etf-usd-dist-b7nllh2",
+     "epic": "VWRL",
+     "currency": "GBP",
+     "previous_close": 138.03,
+     "last": 138.03,
+     "sell": 138.04,
+     "buy": 138.09,
+     "market_status": "close",
+     "page_time": "2026-12-26T11:02:06.000+00:00",
+     "latest_diff": 0.0,
+     "previous_diff": 0.005
+    },
+    "previous": {
+     "value": 134.38,
+     "asof": "2026-12-17",
+     "change": 0.0272
+    },
+    "drawdown": -0.0293
+   }
+  },
+  {
+   "id": "vwrl_peak",
+   "value": 142.2,
+   "asof": "2026-12-24",
+   "unit": "GBP",
+   "source": "Yahoo Finance chart data (VWRL.L)",
+   "url": "https://query2.finance.yahoo.com/v8/finance/chart/VWRL.L?range=13mo&interval=1d&includeAdjustedClose=true",
+   "method": "Highest daily close in the 52 weeks to the latest close",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "high_set_on": "2026-10-06",
+    "sessions_in_window": 250,
+    "previous": {
+     "value": 142.2,
+     "asof": "2026-12-17",
+     "change": 0.0
+    }
+   }
+  },
+  {
+   "id": "vix",
+   "value": 14.82,
+   "asof": "2026-12-24",
+   "unit": "",
+   "source": "Cboe VIX daily history",
+   "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+   "method": "Latest daily close",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "fred": {
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS",
+     "latest": "2026-12-23",
+     "value": 15.68
+    },
+    "previous": {
+     "value": 17.39,
+     "asof": "2026-12-18",
+     "change": -0.1478
+    }
+   }
+  },
+  {
+   "id": "hy_oas",
+   "value": 3.55,
+   "asof": "2026-12-23",
+   "unit": "%",
+   "source": "FRED BAMLH0A0HYM2",
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+   "method": "Latest daily value of the ICE BofA US High Yield OAS",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "last_10": {
+     "2026-12-10": 3.76,
+     "2026-12-11": 3.8,
+     "2026-12-14": 3.85,
+     "2026-12-15": 3.91,
+     "2026-12-16": 3.89,
+     "2026-12-17": 3.71,
+     "2026-12-18": 3.65,
+     "2026-12-21": 3.57,
+     "2026-12-22": 3.58,
+     "2026-12-23": 3.55
+    },
+    "max_last_60_sessions": 3.91,
+    "previous": {
+     "value": 3.71,
+     "asof": "2026-12-17",
+     "change": -0.0431
+    }
+   }
+  },
+  {
+   "id": "cape_spx",
+   "value": 38.3,
+   "asof": "2026-12-01",
+   "unit": "x",
+   "source": "Robert Shiller, ie_data.xls (shillerdata.com)",
+   "url": "https://img1.wsimg.com/blobby/go/e5e77e0b-59d1-44d9-ab25-4763ac982e53/downloads/0d0587e6-7cac-4f90-aca1-314aab25f4ae/ie_data.xls?ver=1796408277969",
+   "method": "CAPE column, latest monthly row; dated the 1st of that month",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "cape_unrounded": 38.3314,
+    "previous_month": 38.3716630360165,
+    "note": "Shiller's latest month uses a part-month price and estimated CPI, and is revised later",
+    "previous": {
+     "value": 38.3,
+     "asof": "2026-12-01",
+     "change": 0.0
+    }
+   }
+  },
+  {
+   "id": "ilg_real",
+   "value": 1.88,
+   "asof": "2026-12-24",
+   "unit": "%",
+   "source": "iShares £ Index-Linked Gilts UCITS ETF (portfolio real yield)",
+   "url": "https://www.ishares.com/uk/individual/en/products/251717/ishares-indexlinked-gilts-ucits-etf?switchLocale=y&siteEntryPassthrough=true",
+   "method": "Portfolio characteristics: Real Yield",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "previous": {
+     "value": 1.97,
+     "asof": "2026-12-17",
+     "change": -0.0457
+    }
+   }
+  },
+  {
+   "id": "pe_msci",
+   "value": null,
+   "asof": null,
+   "unit": "x",
+   "source": "MSCI World Index (USD) factsheet",
+   "url": "https://www.msci.com/documents/10199/178e6643-6ae6-47b9-82be-e1fc565ededb",
+   "method": "Fundamentals table, P/E (trailing), MSCI World row; month-end figure",
+   "status": "failed",
+   "flags": [],
+   "error": "MSCI: Stream has ended unexpectedly",
+   "detail": {}
+  },
+  {
+   "id": "aaii_bear",
+   "value": 39.3,
+   "asof": "2026-09-10",
+   "unit": "%",
+   "source": "AAII Sentiment Survey (sentiment.xls)",
+   "url": "https://www.aaii.com/files/surveys/sentiment.xls",
+   "method": "Bearish share in the latest weekly survey",
+   "status": "check",
+   "flags": [
+    "figure is 107 days old (limit 9)"
+   ],
+   "error": null,
+   "detail": {
+    "previous_week": 37.6,
+    "previous": {
+     "value": 39.3,
+     "asof": "2026-09-10",
+     "change": 0.0
+    }
+   }
+  },
+  {
+   "id": "breadth",
+   "value": 58.0,
+   "asof": "2026-12-24",
+   "unit": "%",
+   "source": "Own calculation from Yahoo Finance daily closes",
+   "url": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+   "method": "Share of current S&P 500 members whose latest close is above their 200-session simple moving average",
+   "status": "ok",
+   "flags": [],
+   "error": null,
+   "detail": {
+    "above": 290,
+    "total": 500,
+    "pct": 58.0,
+    "not_on_latest_date": 0,
+    "constituents_listed": 503,
+    "previous": {
+     "value": 49.9,
+     "asof": "2026-12-18",
+     "change": 0.1623
+    }
+   }
+  }
+ ],
+ "not_fetched_here": [
+  "fms_cash",
+  "fed",
+  "earnings"
+ ],
+ "note": "Candidate figures for review. Not written to the dashboard by this script."
+}
